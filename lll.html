@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Wallet</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f5f5fa;color:#242438;padding-bottom:85px}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+
+.header{
+ background:linear-gradient(135deg,#c90050,#ed2670);
+ color:white;padding:25px 20px 75px;
+ border-radius:0 0 28px 28px
+}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top h2{font-size:24px}
+.top button{background:white;color:#d91b60;padding:9px 12px;border-radius:10px}
+.welcome{margin-top:22px;font-size:14px}
+.balance{
+ background:white;color:#222;padding:22px;
+ border-radius:19px;margin-top:20px;
+ box-shadow:0 5px 20px #0001
+}
+.balance p{color:#777;font-size:14px}
+.balance h1{font-size:32px;color:#d91b60;margin:13px 0}
+.eye{background:#fff0f5;color:#d91b60;padding:9px 13px;border-radius:9px}
+
+.container{max-width:700px;margin:-45px auto 0;padding:0 17px}
+.section-title{font-size:18px;margin:28px 0 15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.service{
+ background:white;padding:20px 5px;border-radius:16px;
+ text-align:center;box-shadow:0 3px 12px #0000000a;
+ transition:.2s
+}
+.service:active{transform:scale(.95)}
+.service span{font-size:29px}
+.service p{font-size:12px;font-weight:bold;margin-top:10px}
+
+.card{
+ background:white;padding:17px;border-radius:16px;
+ box-shadow:0 3px 12px #00000008;margin-bottom:12px
+}
+.transaction{
+ display:flex;justify-content:space-between;
+ align-items:center;padding:13px 0;
+ border-bottom:1px solid #eee;font-size:13px
+}
+.transaction:last-child{border:0}
+.green{color:#159b60}
+.red{color:#d91b60}
+.small{font-size:11px;color:#888;margin-top:5px}
+
+.nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ background:white;display:flex;justify-content:space-around;
+ padding:12px 5px;box-shadow:0 -3px 15px #0001;z-index:4
+}
+.nav button{background:none;color:#d91b60;font-size:12px;line-height:1.7}
+
+.modal{
+ display:none;position:fixed;inset:0;background:#0008;
+ justify-content:center;align-items:center;padding:15px;z-index:10
+}
+.modal-content{
+ background:white;width:100%;max-width:400px;
+ padding:23px;border-radius:20px
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.close{background:none;font-size:25px}
+.modal-content input,.authbox input{
+ width:100%;padding:14px;margin:10px 0;
+ border:1px solid #ddd;border-radius:10px;outline:none
+}
+.modal-content input:focus,.authbox input:focus{border-color:#d91b60}
+.primary{
+ width:100%;background:#d91b60;color:white;
+ padding:14px;border-radius:10px;margin-top:10px
+}
+.secondary{
+ width:100%;background:#fff0f5;color:#d91b60;
+ padding:12px;border-radius:10px;margin-top:10px
+}
+.footer{text-align:center;color:#999;font-size:12px;padding:40px 10px}
+
+#login{
+ position:fixed;inset:0;background:#f5f5fa;
+ display:flex;align-items:center;justify-content:center;
+ padding:20px;z-index:20
+}
+.authbox{
+ background:white;width:100%;max-width:390px;
+ padding:27px;border-radius:20px;
+ box-shadow:0 5px 25px #0001
+}
+.authbox h1{color:#d91b60}
+.authbox p{margin:12px 0;color:#777;font-size:13px}
+.error{color:red;font-size:12px;margin-top:8px}
+.profile-line{padding:12px 0;border-bottom:1px solid #eee}
+.hidden{display:none!important}
+.badge{background:#fff0f5;color:#d91b60;padding:5px 9px;border-radius:20px;font-size:11px}
+
+@media(min-width:600px){
+ .container{padding:0 25px}
+ .service{padding:25px 10px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+ <div class="authbox">
+  <h1>My Wallet</h1>
+  <p>আপনার ডিজিটাল ওয়ালেটে স্বাগতম</p>
+
+  <input id="username" placeholder="আপনার নাম / Your Name">
+  <input id="phone" type="tel" maxlength="11" placeholder="মোবাইল নম্বর / Mobile Number">
+
+  <button class="primary" onclick="login()">Login / Register</button>
+
+  <p>এটি একটি Demo Wallet। আসল OTP বা আর্থিক লেনদেন চালু নেই।</p>
+  <div class="error" id="loginError"></div>
+ </div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+ <div class="top">
+  <h2>My Wallet</h2>
+  <button onclick="toggleLanguage()">বাংলা / EN</button>
+ </div>
+
+ <div class="welcome">
+  <span data-bn="স্বাগতম" data-en="Welcome">স্বাগতম</span>,
+  <b id="welcome">User</b>
+ </div>
+
+ <div class="balance">
+  <p data-bn="আপনার ব্যালেন্স" data-en="Available Balance">আপনার ব্যালেন্স</p>
+  <h1 id="balance">৳ ২৫,০০০.০০</h1>
+  <button class="eye" onclick="toggleBalance()">👁 <span data-bn="দেখুন / লুকান" data-en="Show / Hide">দেখুন / লুকান</span></button>
+ </div>
+</header>
+
+<main class="container">
+
+ <h3 class="section-title" data-bn="সার্ভিসসমূহ" data-en="Our Services">সার্ভিসসমূহ</h3>
+
+ <div class="grid">
+  <div class="service" onclick="openModal('send')">
+   <span>💸</span><p>Send Money</p>
+  </div>
+  <div class="service" onclick="openModal('cashout')">
+   <span>🏧</span><p>Cash Out</p>
+  </div>
+  <div class="service" onclick="openModal('add')">
+   <span>💰</span><p>Add Money</p>
+  </div>
+  <div class="service" onclick="openModal('recharge')">
+   <span>📱</span><p>Recharge</p>
+  </div>
+  <div class="service" onclick="openModal('payment')">
+   <span>🛒</span><p>Payment</p>
+  </div>
+  <div class="service" onclick="showProfile()">
+   <span>👤</span><p>Profile</p>
+  </div>
+ </div>
+
+ <h3 class="section-title" data-bn="সাম্প্রতিক লেনদেন" data-en="Recent Transactions">সাম্প্রতিক লেনদেন</h3>
+
+ <div class="card" id="history">
+  <p style="color:#999;text-align:center;padding:15px">
+   কোনো লেনদেন নেই
+  </p>
+ </div>
+
+ <h3 class="section-title">Account Information</h3>
+ <div class="card">
+  <div class="profile-line">Account: <b id="account">Not Logged In</b></div>
+  <div class="profile-line">Status: <span class="badge">Demo Account</span></div>
+  <div class="profile-line">Currency: BDT (৳)</div>
+ </div>
+
+ <div class="footer">© 2026 My Wallet | Demo Application</div>
+</main>
+
+<!-- BOTTOM NAV -->
+<div class="nav">
+ <button onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠<br>Home</button>
+ <button onclick="openModal('add')">💰<br>Add</button>
+ <button onclick="openModal('send')">💸<br>Send</button>
+ <button onclick="showProfile()">👤<br>Profile</button>
+</div>
+
+<!-- TRANSACTION MODAL -->
+<div class="modal" id="modal">
+ <div class="modal-content">
+  <div class="modal-head">
+   <h3 id="modalTitle">Service</h3>
+   <button class="close" onclick="closeModal()">×</button>
+  </div>
+
+  <input id="receiver" placeholder="মোবাইল নম্বর / Account">
+
+  <input id="amount" type="number" min="1" placeholder="টাকার পরিমাণ">
+
+  <input id="pin" type="password" maxlength="6" inputmode="numeric" placeholder="Demo PIN (123456)">
+
+  <button class="primary" onclick="submitTransaction()">Confirm</button>
+  <button class="secondary" onclick="closeModal()">Cancel</button>
+ </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal" id="profileModal">
+ <div class="modal-content">
+  <div class="modal-head">
+   <h3>My Profile</h3>
+   <button class="close" onclick="closeProfile()">×</button>
+  </div>
+  <div class="profile-line">Name: <b id="profileName"></b></div>
+  <div class="profile-line">Mobile: <b id="profilePhone"></b></div>
+  <div class="profile-line">Account: Demo</div>
+  <button class="primary" onclick="logout()">Logout</button>
+ </div>
+</div>
+
+<script>
+let balance = 25000;
+let visible = true;
+let selectedService = "";
+let currentLanguage = "bn";
+let user = null;
+
+const titles = {
+ send: "Send Money",
+ cashout: "Cash Out",
+ add: "Add Money",
+ recharge: "Mobile Recharge",
+ payment: "Merchant Payment"
+};
+
+function money(n){
+ return "৳ "+Number(n).toLocaleString("en-IN",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
+}
+
+function login(){
+ const name=document.getElementById("username").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+
+ if(!name || !/^01[3-9]\d{8}$/.test(phone)){
+  document.getElementById("loginError").innerText=
+  "সঠিক নাম ও বাংলাদেশি মোবাইল নম্বর দিন";
+  return;
+ }
+
+ user={name,phone};
+
+ document.getElementById("welcome").innerText=name;
+ document.getElementById("account").innerText=phone;
+ document.getElementById("profileName").innerText=name;
+ document.getElementById("profilePhone").innerText=phone;
+
+ document.getElementById("login").style.display="none";
+}
+
+function logout(){
+ user=null;
+ document.getElementById("login").style.display="flex";
+ closeProfile();
+}
+
+function toggleBalance(){
+ visible=!visible;
+ document.getElementById("balance").innerText=
+ visible?money(balance):"৳ ********";
+}
+
+function openModal(service){
+ selectedService=service;
+
+ document.getElementById("modalTitle").innerText=titles[service];
+
+ document.getElementById("receiver").style.display=
+ service==="add"?"none":"block";
+
+ document.getElementById("receiver").placeholder=
+ service==="recharge"?"Recharge Mobile Number":
+ service==="add"?"":"Receiver Mobile Number";
+
+ document.getElementById("amount").value="";
+ document.getElementById("receiver").value="";
+ document.getElementById("pin").value="";
+
+ document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+ document.getElementById("modal").style.display="none";
+}
+
+function showProfile(){
+ if(!user)return;
+ document.getElementById("profileModal").style.display="flex";
+}
+
+function closeProfile(){
+ document.getElementById("profileModal").style.display="none";
+}
+
+function submitTransaction(){
+ if(!user){
+  alert("Please Login");
+  return;
+ }
+
+ const amount=Number(document.getElementById("amount").value);
+ const receiver=document.getElementById("receiver").value.trim();
+ const pin=document.getElementById("pin").value;
+
+ if(!Number.isFinite(amount)||amount<10||amount>25000){
+  alert("১০ থেকে ২৫,০০০ টাকার মধ্যে পরিমাণ দিন");
+  return;
+ }
+
+ if(pin!=="123456"){
+  alert("Demo PIN সঠিক নয়। Demo PIN: 123456");
+  return;
+ }
+
+ if(selectedService!=="add"){
+  if(!/^01[3-9]\d{8}$/.test(receiver)){
+   alert("সঠিক বাংলাদেশি মোবাইল নম্বর দিন");
+   return;
+  }
+ }
+
+ if(selectedService==="send"||selectedService==="cashout"||
+ selectedService==="recharge"||selectedService==="payment"){
+  if(amount>balance){
+   alert("পর্যাপ্ত ব্যালেন্স নেই");
+   return;
+  }
+
+  balance-=amount;
+ }else if(selectedService==="add"){
+  alert("Demo: Add Money সফল দেখানো হবে না। এটি বাস্তব Deposit নয়।");
+  closeModal();
+  return;
+ }
+
+ const transactionId="MW"+Date.now().toString().slice(-10);
+
+ addHistory(selectedService,amount,transactionId);
+
+ document.getElementById("balance").innerText=
+ visible?money(balance):"৳ ********";
+
+ alert("Demo Transaction Successful!\nTransaction ID: "+transactionId);
+
+ closeModal();
+}
+
+function addHistory(service,amount,id){
+ const history=document.getElementById("history");
+
+ if(history.querySelector("p")){
+  history.innerHTML="";
+ }
+
+ const row=document.createElement("div");
+ row.className="transaction";
+
+ const left=document.createElement("div");
+ const name=document.createElement("b");
+ name.textContent=titles[service];
+ const small=document.createElement("div");
+ small.className="small";
+ small.textContent=id;
+
+ left.append(name,small);
+
+ const right=document.createElement("b");
+ right.className="red";
+ right.textContent="-"+money(amount);
+
+ row.append(left,right);
+ history.prepend(row);
+}
+
+function toggleLanguage(){
+ currentLanguage=currentLanguage==="bn"?"en":"bn";
+
+ document.querySelectorAll("[data-bn]").forEach(el=>{
+  el.innerText=el.getAttribute("data-"+currentLanguage);
+ });
+}
+</script>
+
+</body>
+</html>
